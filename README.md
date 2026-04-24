@@ -184,12 +184,15 @@ securesign/
 ├── 📄 .gitignore             # Git ignore rules
 ├── 🔧 server.js              # Express backend (main file)
 │
-└── 📂 public/                # Frontend assets (served by Express)
-    ├── 📄 index.html         # Main UI template
-    ├── 📂 css/
-    │   └── 📄 style.css      # Styling (responsive design)
-    └── 📂 js/
-        └── 📄 app.js         # Frontend logic & API calls
+├── 📂 public/                # Frontend assets (served by Express)
+│   ├── 📄 index.html         # Main UI template
+│   ├── 📂 css/
+│   │   └── 📄 style.css      # Styling (responsive design)
+│   └── 📂 js/
+│       └── 📄 app.js         # Frontend logic & API calls
+│
+└── 📂 latex report/          # Academic report & documentation
+    └── 📄 *.tex, *.pdf       # LaTeX source and compiled report
 ```
 
 ### File Descriptions
@@ -201,6 +204,7 @@ securesign/
 | `public/css/style.css` | Custom CSS for UI components                         |
 | `public/js/app.js`     | JavaScript for client-side interactions              |
 | `package.json`         | Project metadata and dependencies                    |
+| `latex report/`        | Academic report in LaTeX format with PDF compilation |
 
 ---
 

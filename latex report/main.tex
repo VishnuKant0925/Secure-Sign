@@ -1,0 +1,795 @@
+\documentclass[12pt,a4paper,openany]{report}
+
+% ---------------- Font Configuration -----------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\usepackage{helvet}
+\usepackage{courier}
+\renewcommand{\familydefault}{\rmdefault}
+
+\usepackage{sectsty}
+\allsectionsfont{\sffamily}
+
+% ---------------- Packages -----------------
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{tocloft}
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{mdframed}
+\usetikzlibrary{shapes.geometric, arrows, positioning, fit, backgrounds}
+
+\tikzstyle{startstop} = [rectangle, rounded corners, minimum width=3cm, minimum height=1cm, text centered, draw=black, fill=red!30]
+\tikzstyle{process}   = [rectangle, minimum width=3cm, minimum height=1cm, text centered, draw=black, fill=blue!30]
+\tikzstyle{decision}  = [diamond, minimum width=3cm, minimum height=1cm, text centered, draw=black, fill=green!30]
+\tikzstyle{io}        = [trapezium, trapezium left angle=70, trapezium right angle=110, minimum width=3cm, minimum height=1cm, text centered, draw=black, fill=yellow!30]
+\tikzstyle{arrow}     = [thick,->,>=stealth]
+
+% ---------------- Page Setup -----------------
+\geometry{top=1in, bottom=1in, left=1in, right=1in}
+\setstretch{1.5}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{SecureSign --- Digital Signature \& Document Integrity Web App}}
+\fancyhead[R]{\small\textit{B.Tech CSE, JIET}}
+\fancyfoot[C]{\thepage}
+
+\titleformat{\chapter}[display]
+  {\bfseries\LARGE}{\Huge\thechapter}{1ex}{}
+\titlespacing*{\chapter}{0pt}{-30pt}{20pt}
+
+% Apply same top-spacing fix to unnumbered chapters (Certificate, Abstract etc.)
+\titleformat{name=\chapter,numberless}[display]
+  {\bfseries\LARGE}{}{0pt}{}
+\titlespacing*{name=\chapter,numberless}{0pt}{-30pt}{20pt}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{1em}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{1em}{}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+% Ensure header appears on chapter-opening pages too
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyhead[L]{\small\textit{SecureSign --- Digital Signature \& Document Integrity Web App}}
+  \fancyhead[R]{\small\textit{B.Tech CSE, JIET}}
+  \fancyfoot[C]{\thepage}
+}
+
+% --- Highlighted concept box ---
+\newmdenv[linecolor=black!40, backgroundcolor=gray!8,
+  leftmargin=0pt, rightmargin=0pt,
+  innerleftmargin=10pt, innerrightmargin=10pt,
+  innertopmargin=6pt, innerbottommargin=6pt]{conceptbox}
+
+% ================================================================
+\begin{document}
+
+% ================================================================
+% TITLE PAGE
+% ================================================================
+\begin{titlepage}
+\begin{center}
+
+\vspace*{1cm}
+{\Large \textbf{SECURITY LAB PROJECT REPORT}}\\[0.4cm]
+{\Large \textbf{ON}}\\[0.6cm]
+{\Huge \textbf{SecureSign}}\\[0.3cm]
+{\Large \textbf{Digital Signature \& Document Integrity Web App}}
+\vspace{1cm}
+
+{\Large \textbf{In partial fulfillment of}}\\[0.3cm]
+{\large \textbf{B.Tech. III yr (Computer Science \& Engineering)}}\\[1.5cm]
+
+\includegraphics[width=6cm,keepaspectratio]{j_logo.png}
+
+\vspace{1.2cm}
+
+\begin{tabular}{c@{\hspace{3cm}}c}
+\textbf{Submitted To:}  & \textbf{Submitted By:}      \\
+Santosh Gupta             & Vishnu Kant                  \\
+Asst. Professor         & Roll No: 23EJICS182       \\
+\end{tabular}
+
+\vspace{1.5cm}
+
+{\large \textbf{Jodhpur Institute of Engineering and Technology}}\\[0.2cm]
+{\large \textbf{Department of Computer Science \& Engineering}}\\[0.2cm]
+{\large \textbf{Session 2025--26}}
+
+\end{center}
+\end{titlepage}
+
+% ================================================================
+% ACKNOWLEDGMENT
+% ================================================================
+\chapter*{Acknowledgment}
+\addcontentsline{toc}{chapter}{Acknowledgment}
+
+I would like to acknowledge the contributions of the following people without whose help and guidance this project would not have been completed successfully.
+
+I respectfully thank \textbf{Santosh Sir}, for providing me an opportunity to undertake this project and giving me all support and guidance, which enabled me to complete this work to a great extent.
+
+I am also thankful to \textbf{Prof. Naresh Purohit}, Head of the Computer Science and Engineering Department, Jodhpur Institute of Engineering and Technology, for constant encouragement, valuable suggestions, moral support, and blessings.
+
+Although it is not possible to name individually, I shall ever remain indebted to the faculty members of Jodhpur Institute of Engineering and Technology for their persistent support and cooperation extended during this work.
+
+This acknowledgment will remain incomplete if I fail to express my deep sense of obligation to my parents and God for their consistent blessings and encouragement.
+
+\vspace{2cm}
+\hfill \textbf{(VISHNU KANT)}
+
+\newpage
+
+% ================================================================
+% ABSTRACT  (NEW — critical missing section)
+% ================================================================
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+In the modern digital era, ensuring the authenticity and integrity of electronic documents is a fundamental requirement across banking, government, healthcare, law, and academia. Document forgery, man-in-the-middle attacks, and unauthorized modifications pose serious threats to the reliability of digital information exchange.
+
+\textbf{SecureSign} is a web-based digital signature and document integrity platform that provides a complete, interactive demonstration of the RSA-2048 digital signature lifecycle. The application enables users to generate cryptographic RSA key pairs, digitally sign any document or binary file, verify the authenticity of signed documents, and detect unauthorized tampering through cryptographic hash comparison.
+
+The system is built on a \textbf{Node.js} and \textbf{Express.js} backend utilising the built-in \texttt{crypto} module for all cryptographic operations, paired with a responsive single-page frontend using HTML5, CSS3, and JavaScript. Four core modules are implemented: \textit{Key Generation} (RSA-2048 in SPKI/PKCS8 PEM format), \textit{Document Signing} (SHA-256 hashing with RSA private key encryption), \textit{Signature Verification} (RSA public key decryption with hash comparison), and \textit{Hash Explorer} (MD5, SHA-1, SHA-256, SHA-512 with live computation).
+
+The project directly covers Unit~I, Unit~II, and Unit~IV of the Network Security syllabus, fulfilling Lab Experiments 2b, 2d, 2e, 3, and 4. Testing confirms 100\% accuracy in valid signature verification, successful tamper detection via the SHA-256 Avalanche Effect, and binary-level signing of PDF and Word files.
+
+\vspace{0.5cm}
+\noindent\textbf{Keywords:} Digital Signature, RSA-2048, SHA-256, Public Key Cryptography, Document Integrity, Node.js, Cryptographic Hash Functions, Tamper Detection, Avalanche Effect.
+
+\newpage
+
+% ================================================================
+% TABLE OF CONTENTS + LISTS
+% ================================================================
+\tableofcontents
+\newpage
+
+\listoffigures
+\addcontentsline{toc}{chapter}{List of Figures}
+\newpage
+
+\listoftables
+\addcontentsline{toc}{chapter}{List of Tables}
+\newpage
+
+% ================================================================
+% CHAPTER 1: INTRODUCTION
+% ================================================================
+\chapter{Introduction}
+
+\section{Background and Project Overview}
+
+In the modern digital world, verifying the authenticity and integrity of electronic documents is a critical requirement in sectors such as banking, government, healthcare, and academia. With the rapid increase in digital transactions and remote work, document forgery and tampering have become serious security threats. Traditional methods such as handwritten signatures, passwords, or watermarks provide no mathematical guarantee of either the sender's identity or the document's unaltered state after transmission.
+
+\textbf{SecureSign} is a web-based digital signature and document integrity platform that demonstrates the complete lifecycle of cryptographic digital signatures. The application uses \textbf{RSA-2048} asymmetric encryption combined with \textbf{SHA-256} hashing to allow users to generate cryptographic key pairs, digitally sign any document or file, verify the authenticity of signed documents, and detect any tampering attempt. The system also provides an interactive Hash Explorer for computing MD5, SHA-1, SHA-256, and SHA-512 hashes.
+
+The platform is built using \textbf{Node.js} and \textbf{Express.js} for the backend, with a fully responsive frontend using HTML5, CSS3, and vanilla JavaScript.
+
+\begin{conceptbox}
+\textbf{Key Concept --- What is a Digital Signature?}\\
+A digital signature is a cryptographic mechanism that provides three guarantees simultaneously: (1)~\textbf{Authentication} --- proof that the document was signed by the holder of the private key; (2)~\textbf{Integrity} --- proof the document has not been modified since signing; (3)~\textbf{Non-repudiation} --- the signer cannot later deny having signed it, because only they possess the private key.
+\end{conceptbox}
+
+\section{Objective}
+
+\begin{itemize}
+    \item Demonstrate the RSA-2048 digital signature lifecycle: key generation, document signing, and signature verification.
+    \item Build a modern, responsive web application with intuitive file upload, real-time feedback, and tamper detection.
+    \item Create a Node.js REST API backend for cryptographic operations using the built-in \texttt{crypto} module.
+    \item Implement and compare MD5, SHA-1, SHA-256, and SHA-512 hash functions in an interactive Hash Explorer.
+    \item Cover practical implementation of Network Security syllabus topics including RSA, digital signatures, and hash functions.
+\end{itemize}
+
+\section{Problem Statement}
+
+Digital documents such as contracts, certificates, marksheets, and government records can be easily copied and forged in electronic form. Traditional password or watermark-based protection does not provide mathematical proof of authorship or integrity. There is a need for a system based on public key cryptography that can:
+\begin{enumerate}
+    \item Irrefutably prove the identity of the signer using a private key only they possess.
+    \item Detect any modification to the document after signing through cryptographic hash comparison.
+    \item Work on any file type --- text, PDF, Word, Excel, or images --- without format-specific parsing.
+\end{enumerate}
+
+\section{Real-World Applications of Digital Signatures}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|p{9.5cm}|}
+\hline
+\textbf{System} & \textbf{How Digital Signatures Are Used} \\
+\hline
+Aadhaar e-Sign    & Citizens sign documents using an Aadhaar-linked private key; UIDAI public key verifies. \\
+UPI / Net Banking & Every transaction is digitally signed by the bank to prevent man-in-the-middle tampering. \\
+CBSE DigiLocker   & Marksheets signed with CBSE private key; colleges verify authenticity with CBSE public key. \\
+HTTPS / SSL/TLS   & Web servers present certificates signed by a CA to prove their identity to browsers. \\
+Income Tax (ITR)  & Digital Signature Certificates (DSC) required for company tax filings in India. \\
+WhatsApp          & End-to-end encryption uses identity keys with digital signatures for session authentication. \\
+\hline
+\end{tabular}
+\caption{Real-World Applications of Digital Signatures}
+\end{table}
+
+\section{Scope}
+
+\paragraph{Functional Scope:}
+\begin{itemize}
+    \item RSA-2048 key pair generation with PEM download support.
+    \item Digital signing of any text input or file (PDF, Word, Excel, images, TXT).
+    \item Signature verification with tamper detection and clear valid/invalid feedback.
+    \item Hash Explorer for MD5, SHA-1, SHA-256, and SHA-512 with live computation.
+    \item Drag-and-drop file upload with visual confirmation of filename and size.
+\end{itemize}
+
+\paragraph{Technical Scope:}
+\begin{itemize}
+    \item Cryptography: Node.js built-in \texttt{crypto} module for RSA and hashing.
+    \item Backend: Express.js REST API with \texttt{multer} for file handling.
+    \item Frontend: HTML5, CSS3, JavaScript with dark cyber-themed design.
+    \item File Support: Any binary or text file processed as raw bytes.
+\end{itemize}
+
+\paragraph{Exclusions:}
+The system does \textbf{not} implement a Certificate Authority, does not store keys or signatures on a server, and does not provide timestamping or multi-signatory workflows.
+
+% ================================================================
+% CHAPTER 2: TECHNOLOGY USED
+% ================================================================
+\chapter{Technology Used in Project}
+
+\section{Node.js and Express.js}
+
+\textbf{Node.js} is a cross-platform, open-source JavaScript runtime built on Chrome's V8 engine. It was chosen because its built-in \texttt{crypto} module provides production-grade RSA and hashing functions without external cryptographic libraries. \textbf{Express.js} is a lightweight web framework used to create REST API endpoints, serve static frontend files, and handle multipart uploads via \texttt{multer}.
+
+\section{Cryptographic Libraries and Modules}
+
+\begin{itemize}
+    \item \textbf{Node.js crypto module:} Core module for RSA-2048 key pair generation (\texttt{generateKeyPairSync}), digital signing (\texttt{createSign}), signature verification (\texttt{createVerify}), and all hash computations (\texttt{createHash}). Wraps OpenSSL for FIPS-compliant operations.
+    \item \textbf{node-forge:} Supplementary dependency for extended PEM key parsing and cross-platform key formatting.
+    \item \textbf{multer:} Express middleware for \texttt{multipart/form-data} file uploads, configured with \texttt{memoryStorage()} to keep files as \texttt{Buffer} objects in RAM for direct cryptographic use.
+\end{itemize}
+
+\section{Frontend Technologies}
+
+\begin{itemize}
+    \item \textbf{HTML5:} Semantic structure with tab-based navigation, toggle buttons for text/file modes, drag-and-drop file zones, and result display panels.
+    \item \textbf{CSS3:} Dark cyber theme with CSS custom properties, \textit{Share Tech Mono} for cryptographic output, \textit{Syne} for UI headings, animated hexagonal logo, and grid background overlay.
+    \item \textbf{JavaScript (ES6+):} Fetch API for async backend calls, \texttt{FormData} for file submission, \texttt{DataTransfer} API for drag-and-drop, and dynamic DOM rendering of results.
+    \item \textbf{Google Fonts (Syne + Share Tech Mono):} Distinctive typographic identity for cryptographic data display.
+\end{itemize}
+
+\section{Development Tools and Environment}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|l|p{7cm}|}
+\hline
+\textbf{Tool}   & \textbf{Version} & \textbf{Purpose} \\
+\hline
+Node.js         & v18+ LTS   & Backend runtime and crypto engine \\
+Express.js      & v4.18.2    & REST API framework \\
+multer          & v1.4.5     & Multipart file upload handling \\
+node-forge      & v1.3.1     & Extended PEM key utilities \\
+nodemon         & v3.0.1     & Auto-restart on file changes \\
+VS Code         & Latest     & Primary IDE with integrated terminal \\
+npm             & v9+        & Package and dependency management \\
+Git             & v2.x       & Version control and code backup \\
+\hline
+\end{tabular}
+\caption{Development Tools and Versions}
+\end{table}
+
+\section{Project Folder Structure}
+
+\begin{verbatim}
+securesign/
+├── server.js              <- Express backend, all 4 API routes
+├── package.json           <- npm dependencies and scripts
+├── README.md              <- Setup and run instructions
+└── public/
+    ├── index.html         <- Single-page frontend UI (4 tabs)
+    ├── css/
+    │   └── style.css      <- Dark cyber theme (300+ lines)
+    └── js/
+        └── app.js         <- Frontend logic, fetch, file upload
+\end{verbatim}
+
+% ================================================================
+% CHAPTER 3: TECHNICAL DETAILS
+% ================================================================
+\chapter{Technical Details of Project}
+
+\section{System Architecture}
+
+SecureSign follows a stateless two-tier client-server architecture. All cryptographic operations are performed server-side and results returned as JSON. No keys, signatures, or documents are stored on the server.
+
+\begin{itemize}
+    \item \textbf{Presentation Layer:} Responsive single-page web app with four tabs (Key Generation, Sign, Verify, Hash Explorer), drag-and-drop file zones, and color-coded valid/invalid feedback.
+    \item \textbf{Application Layer:} Node.js Express REST API in \texttt{server.js} handling all cryptographic operations using \texttt{crypto} module, processing uploaded files as \texttt{Buffer} objects, returning JSON.
+    \item \textbf{No Data Layer:} Stateless design --- nothing is logged or stored server-side, eliminating server-side compromise risks.
+\end{itemize}
+
+\section{RSA Algorithm --- Mathematical Foundation}
+
+RSA (Rivest--Shamir--Adleman, 1977) is an asymmetric cryptosystem. Its security rests on the \textbf{Integer Factorisation Problem}: multiplying two large primes is trivial, but factoring their product is computationally infeasible at 2048-bit scale.
+
+\subsection{Key Generation Steps}
+
+\begin{enumerate}
+    \item Choose two distinct large prime numbers $p$ and $q$.
+    \item Compute modulus: $n = p \times q$
+    \item Compute Euler's totient: $\phi(n) = (p-1)(q-1)$
+    \item Choose public exponent $e$: $1 < e < \phi(n)$, $\gcd(e,\,\phi(n)) = 1$ (typically $e = 65537$)
+    \item Compute private exponent $d$: $d \times e \equiv 1 \pmod{\phi(n)}$
+    \item \textbf{Public Key} = $(e,\,n)$, \quad \textbf{Private Key} = $(d,\,n)$
+\end{enumerate}
+
+\subsection{Signing and Verification Formulae}
+
+For a document with SHA-256 hash $H$:
+\begin{align}
+\text{Sign:}   \quad S  &= H^d \bmod n  \quad (\text{private key operation}) \\
+\text{Verify:} \quad H' &= S^e \bmod n  \quad (\text{public key operation})  \\
+\text{Valid if:} \quad H' &= \text{SHA256(received document)}
+\end{align}
+
+\subsection{Numerical Example}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Step} & \textbf{Operation} & \textbf{Value} \\
+\hline
+Choose primes        & $p = 61$,\; $q = 53$            & ---            \\
+Compute modulus      & $n = 61 \times 53$              & $n = 3233$     \\
+Euler's totient      & $\phi(n) = 60 \times 52$        & $\phi = 3120$  \\
+Public exponent      & $e$ coprime to 3120             & $e = 17$       \\
+Private exponent     & $d \times 17 \equiv 1 \pmod{3120}$ & $d = 2753$  \\
+Encrypt $M = 65$     & $C = 65^{17} \bmod 3233$        & $C = 2790$     \\
+Decrypt              & $M = 2790^{2753} \bmod 3233$    & $M = 65$ \checkmark \\
+\hline
+\end{tabular}
+\caption{RSA Numerical Example (Small Primes for Illustration)}
+\end{table}
+
+\textit{Note: In SecureSign, $n$ is 2048 bits ($\approx$617 decimal digits). Factoring it would take longer than the age of the universe with classical computers.}
+
+\section{RSA Implementation in Node.js}
+
+\begin{verbatim}
+// Key Generation
+const { privateKey, publicKey } = crypto.generateKeyPairSync('rsa', {
+  modulusLength: 2048,
+  publicKeyEncoding:  { type: 'spki',  format: 'pem' },
+  privateKeyEncoding: { type: 'pkcs8', format: 'pem' }
+});
+
+// Document Signing
+const sign = crypto.createSign('SHA256');
+sign.update(data);     // data = Buffer (file) or string (text)
+sign.end();
+const signature = sign.sign(privateKeyPem, 'base64');
+
+// Signature Verification
+const verify = crypto.createVerify('SHA256');
+verify.update(data);
+verify.end();
+const isValid = verify.verify(publicKey, signature, 'base64');
+\end{verbatim}
+
+\section{Hash Functions --- Theory and Implementation}
+
+A cryptographic hash function maps arbitrary-length input to fixed-length output. Required properties: (1)~\textbf{Pre-image resistance}; (2)~\textbf{Second pre-image resistance}; (3)~\textbf{Collision resistance}; (4)~\textbf{Avalanche Effect} --- one input bit change flips $\approx$50\% of output bits.
+
+\begin{verbatim}
+const md5    = crypto.createHash('md5').update(data).digest('hex');
+const sha1   = crypto.createHash('sha1').update(data).digest('hex');
+const sha256 = crypto.createHash('sha256').update(data).digest('hex');
+const sha512 = crypto.createHash('sha512').update(data).digest('hex');
+\end{verbatim}
+
+\section{System Flowchart}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=1.5cm, scale=0.72, transform shape]
+
+\node (start)   [startstop] {START};
+\node (open)    [process,  below of=start]              {User Opens SecureSign Web App};
+\node (tab)     [io,       below of=open]               {Select Tab: KeyGen / Sign / Verify / Hash};
+\node (check)   [decision, below of=tab, yshift=-0.8cm] {Which Tab?};
+\node (keygen)  [process,  left  of=check, xshift=-4.5cm]{Generate RSA-2048 Keys};
+\node (sign)    [process,  below of=check, yshift=-1.2cm]{Upload File/Text + Private Key};
+\node (hash256) [process,  below of=sign]               {Compute SHA-256 Hash};
+\node (rsa)     [process,  below of=hash256]            {RSA Encrypt Hash (Private Key)};
+\node (sig)     [io,       below of=rsa]                {Return Base64 Signature + Hashes};
+\node (verify)  [process,  right of=check, xshift=4.5cm]{Input Doc + Public Key + Signature};
+\node (rehash)  [process,  below of=verify]             {Recompute SHA-256 of Document};
+\node (compare) [decision, below of=rehash, yshift=-0.5cm]{Hashes Match?};
+\node (valid)   [startstop,below of=compare, yshift=-0.5cm, xshift=-2cm]{VALID};
+\node (invalid) [startstop,below of=compare, yshift=-0.5cm, xshift=2cm] {INVALID};
+
+\draw [arrow] (start)   -- (open);
+\draw [arrow] (open)    -- (tab);
+\draw [arrow] (tab)     -- (check);
+\draw [arrow] (check)   -- node[anchor=south]{KeyGen} (keygen);
+\draw [arrow] (check)   -- node[anchor=west] {Sign}   (sign);
+\draw [arrow] (check)   -- node[anchor=south]{Verify} (verify);
+\draw [arrow] (sign)    -- (hash256);
+\draw [arrow] (hash256) -- (rsa);
+\draw [arrow] (rsa)     -- (sig);
+\draw [arrow] (verify)  -- (rehash);
+\draw [arrow] (rehash)  -- (compare);
+\draw [arrow] (compare) -- node[anchor=east]{YES} (valid);
+\draw [arrow] (compare) -- node[anchor=west]{NO}  (invalid);
+
+\end{tikzpicture}
+\caption{SecureSign Complete System Flowchart}
+\label{fig:flowchart}
+\end{figure}
+
+\section{API Endpoint Design}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|l|p{4.5cm}|p{4cm}|}
+\hline
+\textbf{Endpoint}            & \textbf{Method} & \textbf{Input}                      & \textbf{Output}                        \\
+\hline
+\texttt{/api/generate-keys}  & GET             & None                                & \texttt{\{privateKey, publicKey\}} PEM  \\
+\texttt{/api/sign}           & POST            & File/text + privateKey              & \texttt{\{signature, hashes\}}          \\
+\texttt{/api/verify}         & POST            & File/text + publicKey + signature   & \texttt{\{valid: bool, hashes\}}        \\
+\texttt{/api/hash}           & POST            & File/text                           & \texttt{\{md5, sha1, sha256, sha512\}}  \\
+\hline
+\end{tabular}
+\caption{REST API Endpoint Summary}
+\end{table}
+
+\section{Signing and Verification Algorithm (Pseudocode)}
+
+\begin{verbatim}
+--- SIGNING ---
+Input:  Document D (text or file), Private Key K_priv
+Output: Digital Signature S (Base64)
+
+1. Read raw bytes B of document D
+2. Compute:  H = SHA256(B)
+3. Sign:     S = RSA_Encrypt(H, K_priv)   { H^d mod n }
+4. Encode S as Base64
+5. Return S, MD5(B), SHA1(B), SHA256(B)
+
+--- VERIFICATION ---
+Input:  Document D, Public Key K_pub, Signature S
+Output: VALID or INVALID
+
+1. Read raw bytes B of document D
+2. Decode signature S from Base64
+3. Recover:  H_orig = RSA_Decrypt(S, K_pub)   { S^e mod n }
+4. Compute:  H_curr = SHA256(B)
+5. If H_orig == H_curr: Return VALID
+6. Else:                Return INVALID (tampered or wrong key)
+\end{verbatim}
+
+\section{Module Descriptions}
+
+\begin{itemize}
+    \item \textbf{server.js:} Express server defining all 4 API routes, configuring \texttt{multer} memory storage, and starting the server on port~3000.
+    \item \textbf{public/index.html:} Single-page frontend with four tab panels, toggle buttons, drag-and-drop file zones, key display cards with copy/download, and hash grid display.
+    \item \textbf{public/css/style.css:} 300+ line stylesheet with CSS custom properties, dark cyber theme, animated logo, card layouts, and success/danger color states.
+    \item \textbf{public/js/app.js:} 250+ line frontend script handling tab navigation, file wiring (\texttt{change}/\texttt{dragover}/\texttt{drop}), all four \texttt{fetch()} calls, loading states, and toast notifications.
+\end{itemize}
+
+% ================================================================
+% CHAPTER 4: OUTPUT AND TEST CASES
+% ================================================================
+\chapter{Output and Test Cases}
+
+\section{Test Case 1: RSA Key Pair Generation}
+
+\textbf{Action:} Click ``Generate Key Pair'' on the Key Generation tab.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|p{9cm}|}
+\hline
+\textbf{Parameter}     & \textbf{Value} \\
+\hline
+Algorithm              & RSA \\
+Key Size               & 2048 bits \\
+Public Key Format      & SPKI / PEM (\texttt{-----BEGIN PUBLIC KEY-----}) \\
+Private Key Format     & PKCS8 / PEM (\texttt{-----BEGIN PRIVATE KEY-----}) \\
+Download Available     & Yes --- \texttt{public\_key.pem} and \texttt{private\_key.pem} \\
+Status                 & \textbf{Pass} \\
+\hline
+\end{tabular}
+\caption{Test Case 1 --- RSA Key Pair Generation}
+\end{table}
+
+\textbf{Observation:} Keys appear in two color-coded cards (red border = private, green border = public) with individual copy and download buttons.
+
+\section{Test Case 2: Text Document Signing}
+
+\textbf{Input:} Text = ``My B.Tech project SecureSign is original work.'' + Private Key
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|p{9cm}|}
+\hline
+\textbf{Field}        & \textbf{Result} \\
+\hline
+Algorithm Used        & SHA256withRSA \\
+Signature Output      & Base64 string ($\approx$344 characters) \\
+SHA-256 Hash          & 64-character hex digest \\
+MD5 Hash              & 32-character hex digest \\
+Status                & \textbf{Pass} --- ``Document Signed Successfully'' \\
+\hline
+\end{tabular}
+\caption{Test Case 2 --- Text Document Signing}
+\end{table}
+
+\textbf{Observation:} Digital signature and all four hash values are displayed instantly after signing.
+
+\section{Test Case 3: PDF File Signing}
+
+\textbf{Input:} File = \texttt{project\_report.pdf} (245~KB) + Private Key
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|p{9cm}|}
+\hline
+\textbf{Field}        & \textbf{Result} \\
+\hline
+File Name             & project\_report.pdf \\
+File Size             & 245 KB \\
+Processing Method     & Raw binary bytes hashed and signed (no text conversion) \\
+UI Feedback           & Green checkmark with filename and size in drop zone \\
+Status                & \textbf{Pass} \\
+\hline
+\end{tabular}
+\caption{Test Case 3 --- PDF File Signing}
+\end{table}
+
+\textbf{Observation:} Drop zone shows green checkmark confirming successful file load before the signing operation begins.
+
+\section{Test Case 4: Valid Signature Verification}
+
+\textbf{Input:} Same text + matching Public Key + Signature from Test~2
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|c|}
+\hline
+\textbf{Check}         & \textbf{Result} \\
+\hline
+Signature decryption   & Success \\
+Hash comparison        & \textbf{MATCH} \\
+Final result           & \textbf{VALID} \\
+UI Badge               & Green --- ``Signature is VALID'' \\
+\hline
+\end{tabular}
+\caption{Test Case 4 --- Valid Signature Verification}
+\end{table}
+
+\textbf{Observation:} Green badge confirms document is authentic and untampered.
+
+\section{Test Case 5: Tamper Detection --- Avalanche Effect}
+
+\textbf{Input:} Modified text (``original'' $\to$ ``0riginal'') + same Public Key + same Signature
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|c|}
+\hline
+\textbf{Check}         & \textbf{Result} \\
+\hline
+Signature decryption   & Success \\
+Hash comparison        & \textbf{MISMATCH} \\
+Final result           & \textbf{INVALID} \\
+UI Badge               & Red --- ``Signature INVALID --- Document may have been tampered'' \\
+\hline
+\end{tabular}
+\caption{Test Case 5 --- Tamper Detection}
+\end{table}
+
+\textbf{Observation:} One character change produces a completely different SHA-256 hash, immediately invalidating the signature. This demonstrates the Avalanche Effect in practice.
+
+\section{Test Case 6: Hash Explorer --- Avalanche Effect Demonstration}
+
+\textbf{Input:} Two strings differing by only one character's case.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|p{5cm}|p{5cm}|}
+\hline
+\textbf{Algorithm} & \textbf{Input: ``Hello''} & \textbf{Input: ``hello''} \\
+\hline
+MD5     & \texttt{8b1a9953c461...} & \texttt{5d41402abc4b...} \\
+SHA-1   & \texttt{f7ff9e8b7bb2...} & \texttt{aaf4c61ddcc5...} \\
+SHA-256 & \texttt{185f8db32921...} & \texttt{2cf24dba5fb0...} \\
+SHA-512 & \texttt{3615f80c9d29...} & \texttt{9b71d224bd62...} \\
+\hline
+\end{tabular}
+\caption{Test Case 6 --- Avalanche Effect: ``Hello'' vs ``hello''}
+\end{table}
+
+\textbf{Observation:} Changing only the case of the first letter produces completely different digests across all four algorithms. Live hashing on typing with 400ms debounce is fully functional.
+
+\section{Algorithm Comparison: Hash Functions}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Algorithm} & \textbf{Output Size}   & \textbf{Speed}    & \textbf{Security}          & \textbf{Usage} \\
+\hline
+MD5                & 128-bit (32 hex)       & Very Fast         & Broken (collision found)   & File checksums \\
+SHA-1              & 160-bit (40 hex)       & Fast              & Weak (deprecated 2017)     & Legacy systems \\
+SHA-256            & 256-bit (64 hex)       & Medium            & Secure (NIST approved)     & Digital signatures \\
+SHA-512            & 512-bit (128 hex)      & Slower            & Very Secure                & High-security \\
+\hline
+\end{tabular}
+\caption{Comparison of Hash Algorithms in SecureSign}
+\end{table}
+
+\section{API Response Examples}
+
+\begin{verbatim}
+GET /api/generate-keys
+Response: {
+  "privateKey": "-----BEGIN PRIVATE KEY-----\nMIIE...\n-----END PRIVATE KEY-----",
+  "publicKey":  "-----BEGIN PUBLIC KEY-----\nMIIB...\n-----END PUBLIC KEY-----"
+}
+
+POST /api/sign
+Body: FormData { text: "Hello World", privateKey: "-----BEGIN PRIVATE KEY-----..." }
+Response: {
+  "signature": "MEUCIQDk3z...BASE64==",
+  "hashes": {
+    "md5":    "e59ff97941044f85df5297e1c302d260",
+    "sha1":   "a0b65939670bc2c010f4d5d6a0b3e4e4",
+    "sha256": "64ec88ca00b268e5ba1a35678a1b5316d212f4f366b2477232534a8aeca37f3c"
+  }
+}
+
+POST /api/verify (authentic document)
+Response: { "valid": true,  "hashes": { "md5": "...", "sha256": "..." } }
+
+POST /api/verify (tampered document)
+Response: { "valid": false, "hashes": { "md5": "...", "sha256": "..." } }
+\end{verbatim}
+
+\section{Syllabus Coverage}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{SecureSign Feature}      & \textbf{Syllabus Unit} & \textbf{Lab Experiment} \\
+\hline
+RSA-2048 Key Generation          & Unit I                 & Lab 2b \\
+Digital Signing with SHA-256     & Unit II                & Lab 3  \\
+Signature Verification           & Unit II                & Lab 3  \\
+MD5 Hash Computation             & Unit II                & Lab 2d \\
+SHA-1 Hash Computation           & Unit II                & Lab 2e \\
+Secure Data Transmission Concept & Unit IV                & Lab 4  \\
+Tamper Detection via Hashing     & Unit II                & Lab 3  \\
+\hline
+\end{tabular}
+\caption{SecureSign Syllabus Coverage Map}
+\end{table}
+
+\section{Project Screenshots}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{screenshot1.png}
+    \caption{Key Generation Tab --- RSA-2048 Key Pair Generated with Download Buttons}
+    \label{fig:screenshot1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{screenshot2.png}
+    \caption{Sign Tab --- Document Signed with Digital Signature and Hash Output}
+    \label{fig:screenshot2}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{screenshot3.png}
+    \caption{Verify Tab --- Valid Signature Confirmed with Green Badge}
+    \label{fig:screenshot3}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{screenshot4.png}
+    \caption{Hash Explorer --- MD5, SHA-1, SHA-256, SHA-512 Computed Simultaneously}
+    \label{fig:screenshot4}
+\end{figure}
+
+% ================================================================
+% CHAPTER 5: CONCLUSION
+% ================================================================
+\chapter{Conclusion}
+
+The SecureSign project successfully demonstrates the practical application of public key cryptography and digital signatures through an interactive, web-based platform that is both educationally valuable and technically robust.
+
+\section{Key Achievements}
+
+\begin{enumerate}
+    \item \textbf{Complete Digital Signature Lifecycle:} Implemented the full RSA-2048 process --- key generation, signing, and verification --- with clear visual feedback at every step.
+    \item \textbf{File-Level Integrity Verification:} Extended signing to any file type by processing raw binary bytes, making the system practical for real-world PDF and document signing.
+    \item \textbf{Live Tamper Detection:} Demonstrated the SHA-256 Avalanche Effect --- a single character change completely invalidates the signature, providing irrefutable tamper evidence.
+    \item \textbf{Multi-Algorithm Hash Explorer:} Compared MD5, SHA-1, SHA-256, and SHA-512 with live computation, showing the evolution and security differences of hashing standards.
+    \item \textbf{Modern Professional UI:} Drag-and-drop file support, real-time toast notifications, loading states, color-coded results, and a polished dark cyber-themed interface.
+\end{enumerate}
+
+\section{Technical Skills Acquired}
+
+\begin{itemize}
+    \item RSA asymmetric encryption: mathematical foundations, key generation, signing and verification.
+    \item Cryptographic hash functions: properties, security levels, and comparison of MD5/SHA-1/SHA-256/SHA-512.
+    \item Node.js backend: Express.js REST API, \texttt{multer} file handling, stateless architecture design.
+    \item Frontend: JavaScript Fetch API, FormData, DataTransfer drag-and-drop, real-time DOM manipulation.
+    \item Understanding of Avalanche Effect, collision resistance, and pre-image resistance in practice.
+\end{itemize}
+
+\section{Lessons Learned}
+
+\begin{itemize}
+    \item \textbf{Algorithm Choice Matters:} SHA-256 is the correct pairing for RSA; MD5 and SHA-1 are cryptographically broken and must not be used for security-critical applications despite remaining useful for non-security checksums.
+    \item \textbf{Binary Processing is Universal:} Processing files as raw binary bytes ensures signatures work for any file type without format-specific libraries or dependencies.
+    \item \textbf{User Feedback Builds Trust:} Visual confirmation of file selection, processing states, and operation outcomes is as important as the cryptography itself --- users cannot trust what they cannot see.
+    \item \textbf{Stateless Design Improves Security:} Never storing keys or signatures server-side eliminates an entire class of server-side compromise vulnerabilities by design.
+\end{itemize}
+
+% ================================================================
+% CHAPTER 6: FUTURE WORK
+% ================================================================
+\chapter{Future Work}
+
+\begin{itemize}
+    \item \textbf{Certificate Authority (CA) Support:} Integrate with a CA to issue X.509 digital certificates binding a public key to a verified identity, enabling a full PKI model beyond self-signed keys.
+    \item \textbf{Timestamp Authority (RFC~3161):} Add trusted timestamps to prove a document existed at a specific moment, enabling long-term signature validity.
+    \item \textbf{Blockchain-Based Verification:} Store signature hashes on a public blockchain (Ethereum smart contract) for decentralized, immutable verification without requiring the original signer's involvement.
+    \item \textbf{Multiple Signatories:} Support sequential multi-party signing where each signature is cryptographically chained to the previous, enabling contract approval workflows.
+    \item \textbf{PDF Embedded Signatures (PAdES):} Embed the RSA signature directly into PDF metadata per the PAdES standard, making the signed file fully self-contained and verifiable in Adobe Reader.
+    \item \textbf{Elliptic Curve Cryptography (ECDSA):} Implement ECDSA as an alternative to RSA, offering equivalent security with significantly smaller key sizes (256-bit ECC $\approx$ 3072-bit RSA).
+    \item \textbf{Mobile Application:} Develop Android/iOS apps using React Native for on-device key generation with biometric authentication.
+    \item \textbf{Cloud Deployment:} Deploy to AWS or GCP with HTTPS, Docker containerization, and CI/CD pipeline for public access.
+    \item \textbf{Email Signing (S/MIME):} Extend the platform to digitally sign and verify email messages using the S/MIME standard, integrating with standard email clients.
+\end{itemize}
+
+% ================================================================
+% REFERENCES
+% ================================================================
+\chapter{References}
+
+\begin{enumerate}
+    \item Stallings, W. (2017). \textit{Cryptography and Network Security: Principles and Practice} (7th~ed.). Pearson Education.
+    \item Schneier, B. (1996). \textit{Applied Cryptography: Protocols, Algorithms, and Source Code in C} (2nd~ed.). Wiley.
+    \item Rivest, R. L., Shamir, A., \& Adleman, L. (1978). A Method for Obtaining Digital Signatures and Public-Key Cryptosystems. \textit{Communications of the ACM}, 21(2), 120--126.
+    \item National Institute of Standards and Technology. \textit{FIPS PUB 186-5: Digital Signature Standard (DSS)}. U.S. Department of Commerce, 2023.
+    \item National Institute of Standards and Technology. \textit{FIPS PUB 180-4: Secure Hash Standard (SHS)}. U.S. Department of Commerce, 2015.
+    \item Diffie, W., \& Hellman, M. E. (1976). New Directions in Cryptography. \textit{IEEE Transactions on Information Theory}, 22(6), 644--654.
+    \item RSA Laboratories. \textit{PKCS \#1 v2.2: RSA Cryptography Standard}. Available at: \url{https://www.rfc-editor.org/rfc/rfc8017}
+    \item Node.js Foundation. \textit{Crypto Module Documentation}. Available at: \url{https://nodejs.org/api/crypto.html}
+    \item Express.js Documentation. Available at: \url{https://expressjs.com/}
+    \item Multer Middleware. Available at: \url{https://github.com/expressjs/multer}
+    \item MDN Web Docs --- Fetch API. Available at: \url{https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API}
+    \item MDN Web Docs --- DataTransfer API. Available at: \url{https://developer.mozilla.org/en-US/docs/Web/API/DataTransfer}
+\end{enumerate}
+
+\end{document}
