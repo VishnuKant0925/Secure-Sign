@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SecureSign — Digital Signature Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Background grid -->
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <span class="logo-icon">⬡</span>
+      <span class="logo-text">Secure<strong>Sign</strong></span>
+    </div>
+    <nav>
+      <button class="nav-btn active" data-tab="keygen">Key Generation</button>
+      <button class="nav-btn" data-tab="sign">Sign</button>
+      <button class="nav-btn" data-tab="verify">Verify</button>
+      <button class="nav-btn" data-tab="hash">Hash Explorer</button>
+    </nav>
+    <div class="header-badge">RSA-2048 · SHA-256</div>
+  </header>
+
+  <main>
+
+    <!-- ── KEY GENERATION ── -->
+    <section class="tab-panel active" id="tab-keygen">
+      <div class="panel-header">
+        <h2>RSA Key Pair Generator</h2>
+        <p>Generate a 2048-bit RSA key pair. Keep your private key secret — share only the public key.</p>
+      </div>
+      <div class="action-row">
+        <button class="btn-primary" id="generateKeysBtn">
+          <span class="btn-icon">⚙</span> Generate Key Pair
+        </button>
+        <div class="spinner hidden" id="keySpinner"></div>
+      </div>
+
+      <div class="keys-grid hidden" id="keysOutput">
+        <div class="key-card private">
+          <div class="key-card-header">
+            <span class="key-badge private-badge">🔒 PRIVATE KEY</span>
+            <button class="copy-btn" data-target="privateKeyOut">Copy</button>
+          </div>
+          <textarea id="privateKeyOut" readonly rows="10" spellcheck="false"></textarea>
+          <button class="download-btn" id="downloadPrivate">↓ Download private_key.pem</button>
+        </div>
+        <div class="key-card public">
+          <div class="key-card-header">
+            <span class="key-badge public-badge">🔑 PUBLIC KEY</span>
+            <button class="copy-btn" data-target="publicKeyOut">Copy</button>
+          </div>
+          <textarea id="publicKeyOut" readonly rows="10" spellcheck="false"></textarea>
+          <button class="download-btn" id="downloadPublic">↓ Download public_key.pem</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SIGN ── -->
+    <section class="tab-panel" id="tab-sign">
+      <div class="panel-header">
+        <h2>Sign a Document</h2>
+        <p>Upload a file or paste text, provide your private key, and generate a cryptographic signature.</p>
+      </div>
+
+      <div class="form-grid">
+        <div class="input-group">
+          <label>Input Method</label>
+          <div class="toggle-row">
+            <button class="toggle-btn active" data-mode="text" data-panel="sign">Text</button>
+            <button class="toggle-btn" data-mode="file" data-panel="sign">File</button>
+          </div>
+          <textarea id="signText" class="input-area" placeholder="Paste your document text here…" rows="6"></textarea>
+          <div class="file-drop hidden" id="signFileDrop" onclick="document.getElementById('signFile').click()">
+            <input type="file" id="signFile" accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg,.xls,.xlsx,.ppt,.pptx" style="display:none" />
+            <div class="drop-label" id="signFileLabel">
+              <span class="drop-icon">📄</span>
+              <span>Click here to browse &amp; select file</span>
+              <span class="file-types">PDF, Word, Excel, TXT, Images supported</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>Private Key (PEM)</label>
+          <textarea id="signPrivateKey" class="input-area" placeholder="Paste your private key here…" rows="6" spellcheck="false"></textarea>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="signBtn">
+        <span class="btn-icon">✍</span> Sign Document
+      </button>
+
+      <div class="result-panel hidden" id="signResult">
+        <div class="result-header">
+          <span class="result-badge success">✔ Document Signed</span>
+        </div>
+        <div class="result-section">
+          <label>Digital Signature (Base64)</label>
+          <div class="code-block" id="signatureOut"></div>
+          <button class="copy-btn" data-target-el="signatureOut">Copy Signature</button>
+        </div>
+        <div class="hash-grid" id="signHashGrid"></div>
+      </div>
+    </section>
+
+    <!-- ── VERIFY ── -->
+    <section class="tab-panel" id="tab-verify">
+      <div class="panel-header">
+        <h2>Verify a Signature</h2>
+        <p>Check if a document's signature is valid and detect any tampering.</p>
+      </div>
+
+      <div class="form-grid">
+        <div class="input-group">
+          <label>Input Method</label>
+          <div class="toggle-row">
+            <button class="toggle-btn active" data-mode="text" data-panel="verify">Text</button>
+            <button class="toggle-btn" data-mode="file" data-panel="verify">File</button>
+          </div>
+          <textarea id="verifyText" class="input-area" placeholder="Paste the original document text…" rows="5"></textarea>
+          <div class="file-drop hidden" id="verifyFileDrop" onclick="document.getElementById('verifyFile').click()">
+            <input type="file" id="verifyFile" accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg,.xls,.xlsx,.ppt,.pptx" style="display:none" />
+            <div class="drop-label" id="verifyFileLabel">
+              <span class="drop-icon">📄</span>
+              <span>Click here to browse &amp; select file</span>
+              <span class="file-types">PDF, Word, Excel, TXT, Images supported</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>Public Key (PEM)</label>
+          <textarea id="verifyPublicKey" class="input-area" placeholder="Paste the signer's public key…" rows="5" spellcheck="false"></textarea>
+        </div>
+      </div>
+
+      <div class="input-group" style="margin-top:1rem">
+        <label>Digital Signature (Base64)</label>
+        <textarea id="verifySignature" class="input-area" placeholder="Paste the digital signature…" rows="3" spellcheck="false"></textarea>
+      </div>
+
+      <button class="btn-primary" id="verifyBtn">
+        <span class="btn-icon">🔍</span> Verify Signature
+      </button>
+
+      <div class="result-panel hidden" id="verifyResult">
+        <div class="result-header" id="verifyBadge"></div>
+        <div class="hash-grid" id="verifyHashGrid"></div>
+        <div class="tamper-note hidden" id="tamperNote">
+          ⚠ The document may have been modified after signing. The hash values do not match the signature.
+        </div>
+      </div>
+    </section>
+
+    <!-- ── HASH EXPLORER ── -->
+    <section class="tab-panel" id="tab-hash">
+      <div class="panel-header">
+        <h2>Hash Explorer</h2>
+        <p>Compute MD5, SHA-1, SHA-256, and SHA-512 hashes of any text or file instantly.</p>
+      </div>
+
+      <div class="input-group">
+        <label>Input Method</label>
+        <div class="toggle-row">
+          <button class="toggle-btn active" data-mode="text" data-panel="hash">Text</button>
+          <button class="toggle-btn" data-mode="file" data-panel="hash">File</button>
+        </div>
+        <textarea id="hashText" class="input-area" placeholder="Type or paste any content to compute its hashes…" rows="6"></textarea>
+        <div class="file-drop hidden" id="hashFileDrop" onclick="document.getElementById('hashFile').click()">
+          <input type="file" id="hashFile" accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg,.xls,.xlsx,.ppt,.pptx" style="display:none" />
+          <div class="drop-label" id="hashFileLabel">
+            <span class="drop-icon">📄</span>
+            <span>Click here to browse &amp; select file</span>
+            <span class="file-types">PDF, Word, Excel, TXT, Images supported</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="hashBtn">
+        <span class="btn-icon">#</span> Compute Hashes
+      </button>
+
+      <div class="hash-grid-full hidden" id="hashResult"></div>
+    </section>
+
+  </main>
+
+  <footer>
+    <span>SecureSign · B.Tech CSE 6th Semester Project</span>
+    <span>RSA-2048 · MD5 · SHA-1 · SHA-256 · SHA-512</span>
+  </footer>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
